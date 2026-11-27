@@ -513,3 +513,28 @@ RA6M5=M33・RA8M2=M85 はいずれも DWT を実装する。未指定の通常�
 - **RA ボードでのビルド・実機検証は本変更時点では未実施**（ATfE clang / RASC 生成・
   実機が当該環境で不可）。通常ビルドは `core_syssvc.h`（フラグ off で空）を取り込む
   だけで安全。`USE_ARM_DWT_PMCNT` 付き perf ビルドは RA 実機で要確認。
+
+---
+
+## Step 9: 実機カバレッジ計測（EK-RA8M2）
+
+clang のソースベースカバレッジで、実機の行・関数・分岐・MC/DC カバレッジを取得できるようにした。
+ターゲット側のソースは変更せず、カウンタは J-Link で読み出してホスト側で `.profraw` にする。
+
+### 変更ファイル一覧
+
+- `asp3/asp3_fsp.cmake`: `ASP3_COVERAGE`／`ASP3_COVERAGE_MCDC` オプションと
+  `asp3_fsp_setup_coverage()` を追加（既定 OFF。OFF のビルドは従来どおり）
+- `asp3/coverage/coverage_sections.lld`（新規）: 計測用セクションを FLASH／RAM に配置
+- `asp3/coverage/fsp_coverage.py`（新規）: 書き込み・クリア・読み出し・レポート
+- `asp3/coverage/README.md`（新規）: 手順と制約
+- `ek_ra8m2/sample/CMakeLists.txt`: `asp3_fsp_setup_coverage()` の呼び出しを追加
+
+### 検証状況
+
+- EK-RA8M2 実機（ATfE 21.1.1、オンボード J-Link）で、書き込み → クリア起動 → 読み出し →
+  レポートを確認。sample1 にシリアルから操作を加えると、呼んだ機能のカバレッジが上がる
+  ことも確認した（全体の行 35.57% → 40.48%、MC/DC 9.92% → 12.21%）。
+- `ASP3_COVERAGE` 未指定のビルドは、変更前とセクションサイズが同じ。
+- **EK-RA6M5 は未対応・未確認**（`ek_ra6m5/sample/CMakeLists.txt` に呼び出しを
+  足せば使える見込みだが、ビルドも実機も試していない）。

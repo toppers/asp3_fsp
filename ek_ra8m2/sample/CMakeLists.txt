@@ -101,6 +101,10 @@ set(ASP3_TARGET ek_ra8m2)
 # FSP 協調ヘルパ（ASP3_TARGET_DIR / ASP3_CORE_DIR / ASP3_ROOT_DIR を解決）
 include(${CMAKE_CURRENT_LIST_DIR}/../../asp3/asp3_fsp.cmake)
 
+# 実機カバレッジ計測ビルド（-DASP3_COVERAGE=ON のときのみ有効。既定は無効）
+# 手順：asp3/coverage/README.md
+asp3_fsp_setup_coverage(${CMAKE_PROJECT_NAME}.elf)
+
 # アプリ（タスク定義）は asp3_core 同梱 sample（自作アプリに差し替え可）
 set(ASP3_APPLDIR  ${ASP3_CORE_DIR}/sample)
 set(ASP3_APPLNAME sample1)

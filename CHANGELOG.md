@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- EK-RA8M2 で実機カバレッジ（行・関数・分岐・MC/DC）を取得する仕組みを追加。
+  `-DASP3_COVERAGE=ON`（MC/DC は `-DASP3_COVERAGE_MCDC=ON` も）でビルドし、
+  `asp3/coverage/fsp_coverage.py` で J-Link 経由の読み出しとレポート生成を行う。
+  手順は `asp3/coverage/README.md`。既定（OFF）のビルドには影響しない。
+
 ### Fixed
 
 - ARM Toolchain for Embedded (ATfE) 21.1.1 でビルドできるよう以下を修正

@@ -1,0 +1,31 @@
+/*
+ * clang のソースベースカバレッジ（-fprofile-instr-generate -fcoverage-mapping）が
+ * 生成するセクションを FSP のメモリ領域へ配置するための追加リンカスクリプト。
+ *
+ * RASC が生成する fsp_gen.lld はこれらのセクションを認識しないため、
+ * ld.lld のデフォルト orphan placement では最後の memory region に流れ込んで
+ * リンクエラーになる（cmake/asp3_sections.lld と同じ事情）。
+ * ASP3_COVERAGE=ON のときだけ asp3_fsp.cmake が最終 ELF のリンクに追加する。
+ *
+ *   __llvm_prf_cnts  : 実行回数カウンタ（RAM・1個8バイト）
+ *   __llvm_prf_bits  : MC/DC 用ビットマップ（RAM・-fcoverage-mcdc のときのみ）
+ *   __llvm_prf_data  : 関数ごとの管理レコード（FLASH・実行時には書き換えない）
+ *   __llvm_prf_names : 関数名テーブル（FLASH）
+ *
+ * カウンタとビットマップは NOLOAD で置くだけで、スタートアップはゼロクリアしない。
+ * ゼロクリアと読み出しはデバッガ経由で行う（asp3/coverage/fsp_coverage.py の
+ * start / dump）。ターゲット側にランタイムは持たない。
+ *
+ * KEEP により --gc-sections で消える関数のレコードも残す（未実行関数として
+ * レポートに現れるようにするため）。
+ */
+SECTIONS
+{
+    __llvm_prf_cnts (NOLOAD) : ALIGN(8) { KEEP(*(__llvm_prf_cnts)) } > RAM
+    __llvm_prf_bits (NOLOAD) : ALIGN(8) { KEEP(*(__llvm_prf_bits)) } > RAM
+} INSERT AFTER __ram_zero$$;
+SECTIONS
+{
+    __llvm_prf_data : ALIGN(8) { KEEP(*(__llvm_prf_data)) } > FLASH
+    __llvm_prf_names : { KEEP(*(__llvm_prf_names)) } > FLASH
+} INSERT AFTER __flash_readonly$$;

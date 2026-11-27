@@ -101,6 +101,11 @@ cmake -DARM_LLVM_TOOLCHAIN_PATH="C:/Users/<username>/.renesas/platform/arm-llvm/
 cmake --build build/Release
 ```
 
+## 実機カバレッジ計測
+
+`-DASP3_COVERAGE=ON` を付けてビルドすると、実機で行・分岐・MC/DC のカバレッジを取得できます。
+手順は [`asp3/coverage/README.md`](../../asp3/coverage/README.md) を参照してください。
+
 ## トラブルシュート
 
 | エラーメッセージ | 対処 |
